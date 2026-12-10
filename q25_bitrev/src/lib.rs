@@ -240,6 +240,74 @@ pub fn baseline(data: &[u8]) -> Result<Report, Code> {
 /// 返回取值个数、反转后最小值与最大值、反转前后取值之和、反转后取值异或、
 /// 位序反转后与原值相同的个数与跳过字节数；错误码见 Code。
 /// 取值个数为 0 时 min/max 与两个合计均为 0。
+///
+/// 实现：直接对打包载荷做无分配的顺序扫描。每个取值从当前比特偏移处
+/// 一次读入 8 字节（越过载荷末尾时退化为栈上零填充拷贝），右移后按位宽
+/// 截断，再用 `reverse_bits` 得到位序反转值；合计用 `u128` 精确累加整数，
+/// 最后只做一次 `f64 * scale`，避免逐值浮点误差累积。
 pub fn scan(data: &[u8]) -> Result<Report, Code> {
-    todo!()
+    let (count, width, scale, need) = header(data)?;
+    let body = &data[24..24 + need];
+    let skipped = (data.len() - 24 - need) as u64;
+
+    let mask: u64 = if width == 32 { u32::MAX as u64 } else { (1u64 << width) - 1 };
+    let shift_out = 32 - width as u32;
+
+    let mut minv = u64::MAX;
+    let mut maxv = 0u64;
+    let mut digest = 0u64;
+    let mut fixed = 0u64;
+    let mut sum_before: u128 = 0;
+    let mut sum_after: u128 = 0;
+
+    let blen = body.len();
+    for i in 0..count {
+        let start = i * width;
+        let byte = start >> 3;
+        let shift = (start & 7) as u32;
+        let chunk = if byte + 8 <= blen {
+            let mut b = [0u8; 8];
+            b.copy_from_slice(&body[byte..byte + 8]);
+            u64::from_le_bytes(b)
+        } else {
+            // 末尾不足 8 字节：栈上复制剩余字节并零填充。
+            let mut b = [0u8; 8];
+            let rem = blen - byte;
+            b[..rem].copy_from_slice(&body[byte..]);
+            u64::from_le_bytes(b)
+        };
+        let v = (chunk >> shift) & mask;
+        let rv = ((v as u32).reverse_bits() as u64) >> shift_out;
+
+        if rv < minv {
+            minv = rv;
+        }
+        if rv > maxv {
+            maxv = rv;
+        }
+        digest ^= rv;
+        if rv == v {
+            fixed += 1;
+        }
+        sum_before += v as u128;
+        sum_after += rv as u128;
+    }
+
+    let (min, max) = if count == 0 { (0, 0) } else { (minv, maxv) };
+    let (sb, sa) = if count == 0 {
+        (0.0, 0.0)
+    } else {
+        ((sum_before as f64) * scale, (sum_after as f64) * scale)
+    };
+
+    Ok(Report {
+        values: count as u64,
+        min,
+        max,
+        sum_before: sb,
+        sum_after: sa,
+        digest,
+        fixed,
+        skipped,
+    })
 }
