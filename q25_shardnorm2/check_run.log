@@ -1,0 +1,9 @@
+case=uniform shards=8 values=4096 skipped=0 alloc=0 ms=0.373 total=42.022894187904157 mean=0.010259495651343788 ss=4129.19365100102 maxabs=3.5088293538187449
+case=offset shards=8 values=2048 skipped=0 alloc=0 ms=0.188 total=1048064 mean=511.75 ss=178956928 maxabs=1023.5
+case=scaled shards=8 values=4096 skipped=0 alloc=0 ms=0.480 total=-263.48864036906087 mean=-0.064328281340102753 ss=45776.308925201549 maxabs=24.355952884759382
+case=wide shards=4 values=1024 skipped=0 alloc=0 ms=0.133 total=19.829538742778091 mean=0.019364783928494229 ss=338.45693753544714 maxabs=0.99977403130523845
+case=cancel shards=3 values=10 skipped=0 alloc=0 ms=0.005 total=6 mean=0.59999999999999998 ss=6.0000000000000007e+32 maxabs=10000000000000000
+case=ragged shards=8 values=4683 skipped=0 alloc=0 ms=0.394 total=-95.522176446300122 mean=-0.020397646048750828 ss=13916.037144296204 maxabs=2.9999312655231689
+bulk shards=32 values=16384 values_per_s=10969536
+done
+OK shardnorm2

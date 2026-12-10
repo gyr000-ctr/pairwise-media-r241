@@ -1,0 +1,20 @@
+C1 regroup600 bitwise-equal-to-one: [('one', True), ('pairs', True), ('pervalue', True), ('random', True), ('skipempty', True)]
+C1 bleed192 bitwise-equal-to-one: [('one', True), ('pairs', True), ('pervalue', True), ('random', True), ('skipempty', True)]
+C1 shuffle-scaled dict-equal: True
+C2 replay2x: n=4096 base_n=4096 skipped=8 expect_skipped=8 numeric_equal=True
+C3 pathological max rel diff vs witness = 1.724e-16 (limit 1e-12)
+C3-broad calls=88 worst_rel_vs_exact={'total': '0.0e+00', 'mean': '0.0e+00', 'ss': '0.0e+00', 'max_abs': '0.0e+00'} worst_rel_vs_witness={'total': '1.4e-16', 'mean': '1.8e-16', 'ss': '1.7e-16', 'max_abs': '0.0e+00'} mismatches=0
+C4 4KB  input=4096 B peak_new=948 B limit=4096 alloc=0
+C4 1MB  input=1048576 B peak_new=1232 B limit=4096 alloc=0
+C4 4MB  input=4194304 B peak_new=1468 B limit=4096 alloc=0
+C5 bulk: witness=56.58 ms core=1.559 ms accel=36.30x limit=20 core_rate=10511916/s
+C5 scale10x per-value small=95.6 ns big=100.7 ns ratio=1.0505 limit=1.10
+C6 8 threads x2 rounds: elapsed=6.8 ms errors=0
+C7 all 16 malformed cases raise exact codes: True
+C7 skip-type: n=2 skipped=1 total=6.0 expect n=2 skipped=1 total=6
+C7 post-fatal recompute ok: n=4096
+C7-over witness: ValueError(40007)
+C7-over core: ValueError(40007)
+C7 generator-input skipcase: n=2 skipped=1 total=6.0
+C7 generator-8193: ValueError(40002)
+CONSTRAINT_EVIDENCE DONE
